@@ -277,6 +277,15 @@ function openCal(i){
 }
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('[data-dp]');if(i){e.preventDefault();openCal(i);return}if(cal&&!cal.contains(e.target))close()},true);
 })();
+(function(){
+const b=document.createElement('button');b.className='btn ghost sm';b.textContent='Backup / Restore';b.style.marginLeft='auto';document.querySelector('header').appendChild(b);
+const norm=()=>{S.projects.forEach((p,i)=>p.color??=PC[i%PC.length]);S.tasks.forEach(t=>{t.subs??=[];t.docs??=[];t.prog??=t.done?100:0;t.start??='';t.due??='';t.doneAt??=(t.done?today():'');t.log??=[];t.freq??='';t.tags??=t.freq?[t.freq]:[];t.est??=''})};
+b.onclick=()=>{const d=$('dlg');d.innerHTML=`<div class="modal" style="z-index:30"><div class="sheet"><b>Backup / Restore</b><div class="meta">Move your data between sites or devices: copy the text below, open the other site, and paste it into Restore there.</div><h4>Your data</h4><textarea id="bx" class="rep" readonly>${esc(JSON.stringify(S))}</textarea><div class="row"><button class="btn sm" id="bc">Copy</button><span class="meta" id="bn"></span></div><h4>Restore (replaces the data on this site)</h4><textarea id="bi" class="rep" placeholder="Paste backup text here"></textarea><div id="bm" class="meta" style="color:var(--c1)"></div><div class="row" style="justify-content:space-between"><button class="btn ghost sm" id="bz">Close</button><button class="btn sm" id="br">Restore</button></div></div></div>`;
+ $('bz').onclick=()=>d.innerHTML='';
+ $('bc').onclick=async()=>{$('bx').select();try{await navigator.clipboard.writeText($('bx').value);$('bn').textContent='Copied ✓'}catch(e){$('bn').textContent='Text selected: press Ctrl+C (or Cmd+C)'}};
+ $('br').onclick=()=>{try{const o=JSON.parse($('bi').value);if(!Array.isArray(o.projects)||!Array.isArray(o.tasks)||!Array.isArray(o.habits))throw 0;S=o;norm();save();d.innerHTML='';render()}catch(e){$('bm').textContent='That does not look like a valid backup. Copy the whole text again.'}};
+};
+})();
 render();
 </script>
 </body>
