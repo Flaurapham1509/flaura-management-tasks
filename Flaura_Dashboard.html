@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flaura Dashboard</title>
+<meta name="claude:search" content="Flaura is a personal productivity dashboard with an overview of charts, an Eisenhower Matrix task board a backlog with progress and deadlines, a timeline, a weekly report of what is done and pending, and a habit tracker with a consistency heatmap. Add tasks to projects, sort them by urgent and important, add subtasks and document links, and track daily habits with streaks and consistency. Similar to a to-do list or priority matrix app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f3ec;--card:#fffdf9;--ink:#25302b;--mut:#7a7a6e;--line:#e6dfd0;--acc:#3f6b57;--q1:#f8dcd6;--q2:#dde9f3;--q3:#f8ecc9;--q4:#ebe8df;--ok:#4a8f6a;--c1:#d9645a;--c2:#5b8bc4;--c3:#e0a93b;--c4:#a9a89c;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--card:#1e2622;--ink:#eef0e8;--mut:#98a094;--line:#323c36;--acc:#8cc9ad;--q1:#3b2623;--q2:#222f3d;--q3:#3a3220;--q4:#262b27;--ok:#6fcb97;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--card:#1e2622;--ink:#eef0e8;--mut:#98a094;--line:#323c36;--acc:#8cc9ad;--q1:#3b2623;--q2:#222f3d;--q3:#3a3220;--q4:#262b27;--ok:#6fcb97;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:22px;margin:0;font-weight:600;font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em;display:flex;gap:8px;align-items:center}h1 svg{width:26px;height:26px}.hero{background:linear-gradient(120deg,#3f6b57,#7fae8f 60%,#e7b9a6);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:16px}.hero h2{margin:0;font:600 24px Georgia,serif}.hero p{margin:4px 0 0;opacity:.9}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.kpi,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.kpi b{display:block;font:600 28px Georgia,serif;color:var(--acc)}.kpi span{font-size:12px;color:var(--mut)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}.panel h3{margin:0 0 10px;font:600 15px Georgia,serif}.leg{display:grid;gap:5px;font-size:13px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.pr{margin:8px 0}.pr .row{justify-content:space-between;font-size:13px}.hm{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.hm div{aspect-ratio:auto;height:18px}.hm div{aspect-ratio:1;border-radius:4px;background:var(--ok)}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.btn.ghost.sm{border-radius:99px}.cal{position:fixed;z-index:60;width:280px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.25)}.cal .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}.cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal .cg span{font-size:11px;color:var(--mut);padding:3px 0}.cal .cg button{border:0;background:none;border-radius:8px;padding:7px 0;cursor:pointer;color:var(--ink)}.cal .cg button:hover{background:var(--q4)}.cal .cg button.t{outline:1px solid var(--acc)}.cal .cg button.s{background:var(--acc);color:var(--card)}.cal .cf{display:flex;justify-content:space-between;margin-top:6px}.cal .cf button,.cal .ch button{border:0;background:none;color:var(--acc);cursor:pointer;font:inherit;padding:4px 8px}[data-dp]{cursor:pointer}td input[data-dp]{width:122px}.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}th{text-align:left;color:var(--mut);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td input{padding:4px 6px;width:auto}td input.pg{width:62px}td a{cursor:pointer;color:var(--ink);font-weight:500}.task.e1{background:#fbe7a1!important}.task.e2{background:#f6b8b0!important}.task.e1,.task.e2{color:#25302b}.task.e1 .meta,.task.e2 .meta{color:#4a4a42}tr.e1 td{background:var(--q3)}tr.e2 td{background:var(--q1)}.tg input{width:auto;margin-right:5px}.tagrow{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tagrow input[type=number]{width:130px}.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff}.st{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--q4)}.st.Overdue{background:var(--q1);color:var(--c1)}.st.Done{background:var(--q2);color:var(--ok)}.st.In{background:var(--q3)}label.f{flex:1;font-size:12px;color:var(--mut);display:grid;gap:3px}.gr{display:flex;align-items:center;gap:8px;margin:5px 0}.gl{width:150px;flex:none;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gk{flex:1;position:relative;height:22px;background:var(--q4);border-radius:6px}.gb{position:absolute;top:2px;bottom:2px;border-radius:5px;overflow:hidden;opacity:.9}.gb i{display:block;height:100%;background:rgba(0,0,0,.28)}.gb.od{outline:2px solid var(--c1)}.td{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--c1)}.gt{font-size:10px;color:var(--mut);position:absolute;top:2px;transform:translateX(-50%)}.rep{width:100%;min-height:150px;font:12px/1.5 ui-monospace,Menlo,monospace}.sec h4{margin:12px 0 4px;font-size:13px}
+.tabs{display:flex;gap:4px}
+button,input,select,textarea{font:inherit;color:inherit}
+.tab{background:none;border:0;padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--mut)}
+.tab.on{background:var(--acc);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 20px 60px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:3px 9px;font-size:13px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.projbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;display:grid;gap:8px;grid-template-columns:2fr 1fr 1fr 1fr auto}
+.add textarea{grid-column:1/-1;min-height:48px;resize:vertical}
+@media(max-width:720px){.add{grid-template-columns:1fr}}
+.axis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.axis{grid-template-columns:1fr}}
+.quad{border-radius:12px;padding:12px;min-height:170px;border:1px solid var(--line)}
+.quad h3{margin:0 0 2px;font-size:14px}.quad small{color:var(--mut)}
+.q1{background:var(--q1)}.q2{background:var(--q2)}.q3{background:var(--q3)}.q4{background:var(--q4)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;cursor:pointer}
+.task.done .t{text-decoration:line-through;color:var(--mut)}
+.meta{font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px;z-index:20}
+.sheet{background:var(--bg);border-radius:14px;width:100%;max-width:560px;padding:18px;display:grid;gap:10px}
+.sheet h4{margin:8px 0 0;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.li{display:flex;gap:8px;align-items:center;padding:4px 0}.li input[type=checkbox]{width:auto}
+.li span{flex:1}.li.d span{text-decoration:line-through;color:var(--mut)}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px}
+a{color:var(--acc)}
+.hab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}
+.day{aspect-ratio:1;border-radius:6px;border:1px solid var(--line);background:none;cursor:pointer;font-size:10px;color:var(--mut)}
+.day.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.stats{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.stats b{color:var(--ink)}
+.empty{color:var(--mut);font-size:13px;padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 32 32" fill="none"><path d="M16 29V14" stroke="#3f6b57" stroke-width="2" stroke-linecap="round"/><path d="M16 17C8 17 6 10 6 5c7 0 10 4 10 12Z" fill="#7fae8f"/><path d="M16 14c0-6 3-9 10-9 0 6-3 9-10 9Z" fill="#e7b9a6"/></svg>Flaura</h1>
+  <div class="tabs"><button class="tab on" data-t="overview">Overview</button><button class="tab" data-t="tasks">Matrix</button><button class="tab" data-t="backlog">Backlog</button><button class="tab" data-t="timeline">Timeline</button><button class="tab" data-t="report">Weekly report</button><button class="tab" data-t="habits">Habits</button></div>
+</header>
+<main id="app"></main>
+<div id="modal"></div><div id="dlg"></div>
+<script>
+const Q={q1:['Do first','Urgent · Important'],q2:['Schedule','Not urgent · Important'],q3:['Delegate','Urgent · Not important'],q4:['Eliminate','Not urgent · Not important']};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={projects:[{id:'p1',name:'Personal'}],tasks:[],habits:[]};
+try{const r=localStorage.getItem('focusboard');if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem('focusboard',JSON.stringify(S))}catch(e){}};
+let tab='overview',proj='all',open=null,draft={q:'q1'};
+const $=id=>document.getElementById(id);
+const pcol=id=>(S.projects.find(p=>p.id===id)||{}).color||'#999';
+const pname=id=>(S.projects.find(p=>p.id===id)||{name:'—'}).name;
+const dkey=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+
+const today=()=>dkey(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return dkey(d)};
+const mon=s=>addD(s,-((new Date(s+'T00:00:00').getDay()+6)%7));
+const D=s=>new Date(s+'T00:00:00')/864e5;
+const PC=['#4a8f6a','#5b8bc4','#c26ca0','#e08a3b','#8a6fc9','#3fa6a6','#c9a13b','#d9645a'];const TG=['Daily','Weekly','Monthly'];const estc=t=>t.done?'':t.est>=8?'e2':t.est>4?'e1':'';
+const tgs=(n,a)=>TG.map(f=>`<label class="chip tg"><input type="checkbox" name="${n}" value="${f}" ${(a||[]).includes(f)?'checked':''}>${f}</label>`).join('');
+const QI={q1:1,q2:2,q3:3,q4:4};
+S.projects.forEach((p,i)=>p.color??=PC[i%PC.length]);
+S.tasks.forEach(t=>{t.prog??=t.done?100:0;t.start??='';t.due??='';t.doneAt??=(t.done?today():'');t.log??=[];t.freq??='';t.tags??=t.freq?[t.freq]:[];t.est??=''});
+function setProg(t,v){v=Math.max(0,Math.min(100,Math.round(+v||0)));if(v!==t.prog)t.log.push({d:today(),p:v});t.prog=v;if(v>=100){if(!t.done){t.done=true;t.doneAt=today()}}else{t.done=false;t.doneAt=''}}
+function status(t){return t.done?'Done':(t.due&&t.due<today())?'Overdue':t.prog>0?'In progress':'Not started'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));render()});
+
+function ask(msg,val,cb){const d=$('dlg');const isC=val===null;
+d.innerHTML=`<div class="modal" style="z-index:30;align-items:center"><div class="sheet" style="max-width:360px"><div>${esc(msg)}</div>${isC?'':`<input id="dv" value="${esc(val)}">`}<div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="dn0">Cancel</button><button class="btn sm" id="dy">${isC?'Confirm':'Save'}</button></div></div></div>`;
+const x=()=>d.innerHTML='';$('dn0').onclick=x;$('dy').onclick=()=>{const v=isC?true:$('dv').value.trim();x();if(v)cb(v)};
+if(!isC){$('dv').focus();$('dv').onkeydown=e=>{if(e.key==='Enter')$('dy').click()}}}
+function render(){({overview:renderOverview,tasks:renderTasks,backlog:renderBacklog,timeline:renderTimeline,report:renderReport,habits:renderHabits})[tab]()}
+let bf={st:'all',p:'all',f:'all'};
+function renderBacklog(){
+  const n=today(),T=S.tasks,avg=T.length?Math.round(T.reduce((a,t)=>a+t.prog,0)/T.length):0;
+  const L=T.filter(t=>(bf.p==='all'||t.project===bf.p)&&(bf.st==='all'||status(t)===bf.st)&&(bf.f==='all'||(bf.f==='none'?!(t.tags||[]).length:(t.tags||[]).includes(bf.f)))).sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:1));
+  $('app').innerHTML=`<div class="kpis"><div class="kpi"><b>${T.length}</b><span>Total in backlog</span></div><div class="kpi"><b>${avg}%</b><span>Overall progress</span></div><div class="kpi"><b>${T.filter(t=>t.done).length}</b><span>Done</span></div><div class="kpi"><b>${T.filter(t=>status(t)==='Overdue').length}</b><span>Overdue</span></div><div class="kpi"><b>${T.filter(t=>!t.done).reduce((a,t)=>a+(+t.est||0),0)}h</b><span>Estimated hours open</span></div></div>
+  <div class="row" style="margin-bottom:10px"><select id="bp" style="width:auto"><option value="all">All projects</option>${S.projects.map(p=>`<option value="${p.id}" ${bf.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+  <select id="bs" style="width:auto">${['all','Not started','In progress','Overdue','Done'].map(x=>`<option value="${x}" ${bf.st===x?'selected':''}>${x==='all'?'All statuses':x}</option>`).join('')}</select><select id="bf" style="width:auto">${['all','Daily','Weekly','Monthly','none'].map(x=>`<option value="${x}" ${bf.f===x?'selected':''}>${x==='all'?'All repeats':x==='none'?'One-off':x}</option>`).join('')}</select><span class="meta">Edit progress and deadline right in the table. Add tasks from the Matrix tab.</span></div>
+  <div class="panel tw"><table><tr><th>Task</th><th>Project</th><th>Repeat</th><th>Est. (h)</th><th>Priority</th><th>Progress %</th><th></th><th>Start</th><th>Deadline</th><th>Status</th></tr>
+  ${L.map(t=>`<tr class="${estc(t)}"><td><a data-o="${t.id}">${esc(t.title)}</a></td><td><i class="dot" style="background:${pcol(t.project)};margin-right:6px"></i>${esc(pname(t.project))}</td><td>${(t.tags||[]).map(g=>`<span class="tag">${g}</span>`).join(' ')||'<span class="meta">One-off</span>'}</td><td><input class="pg" type="number" min="0" step="0.5" data-es="${t.id}" value="${t.est}"></td><td><span class="dot" style="background:var(--c${QI[t.q]})"></span> ${Q[t.q][0]}</td><td><input class="pg" type="number" min="0" max="100" data-pg="${t.id}" value="${t.prog}"></td><td style="width:90px"><div class="bar" style="height:7px"><i style="width:${t.prog}%"></i></div></td><td><input type="text" readonly data-dp placeholder="Pick date" autocomplete="off" data-st="${t.id}" value="${t.start}"></td><td><input type="text" readonly data-dp placeholder="Pick date" autocomplete="off" data-du="${t.id}" value="${t.due}"></td><td><span class="st ${status(t).split(' ')[0]}">${status(t)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No tasks match.</td></tr>'}</table></div>`;
+  $('bp').onchange=()=>{bf.p=$('bp').value;renderBacklog()};$('bf').onchange=()=>{bf.f=$('bf').value;renderBacklog()};$('bs').onchange=()=>{bf.st=$('bs').value;renderBacklog()};
+  const A=sel=>$('app').querySelectorAll(sel),F=id=>S.tasks.find(x=>x.id===id);
+  A('[data-o]').forEach(a=>a.onclick=()=>{open=a.dataset.o;renderModal()});
+  A('[data-pg]').forEach(i=>i.onchange=()=>{setProg(F(i.dataset.pg),i.value);save();renderBacklog()});
+  A('[data-es]').forEach(i=>i.onchange=()=>{F(i.dataset.es).est=i.value;save();renderBacklog()});
+  A('[data-st]').forEach(i=>i.onchange=()=>{F(i.dataset.st).start=i.value;save()});
+  A('[data-du]').forEach(i=>i.onchange=()=>{F(i.dataset.du).due=i.value;save();renderBacklog()});
+}
+function renderTimeline(){
+  const n=today(),T=S.tasks.filter(t=>t.start||t.due).sort((a,b)=>((a.start||a.due)<(b.start||b.due)?-1:1));
+  if(!T.length){$('app').innerHTML='<div class="panel"><h3>Timeline</h3><div class="empty">Give tasks a start date or deadline (in Backlog or the task window) and they will appear here.</div></div>';return}
+  const a=t=>t.start||t.due,e=t=>t.due||t.start;
+  const mn=addD([n,...T.map(a)].sort()[0],-2),mx=[n,...T.map(e)].sort().pop(),span=Math.max(D(mx)-D(mn)+3,21);
+  const pos=x=>(D(x)-D(mn))/span*100;
+  let ticks='';for(let d=mon(mn);D(d)<D(mn)+span;d=addD(d,7)){if(D(d)>=D(mn))ticks+=`<span class="gt" style="left:${pos(d)}%">${d.slice(5)}</span>`}
+  $('app').innerHTML=`<div class="panel"><h3>Timeline · start to deadline</h3><div class="meta" style="margin-bottom:8px"><span>Dark fill = progress</span><span style="color:var(--c1)">│ today</span><span>Red outline = overdue</span></div><div class="tw"><div style="min-width:680px">
+  <div class="gr"><div class="gl"></div><div class="gk" style="background:none;height:16px">${ticks}</div></div>
+  ${T.map(t=>{const l=pos(a(t)),w=Math.max((D(e(t))-D(a(t))+1)/span*100,1.6);return `<div class="gr"><div class="gl" title="${esc(t.title)}">${esc(t.title)}</div><div class="gk"><div class="gb ${status(t)==='Overdue'?'od':''}" style="left:${l}%;width:${w}%;background:var(--c${QI[t.q]})"><i style="width:${t.prog}%"></i></div><div class="td" style="left:${pos(n)}%"></div></div></div>`}).join('')}</div></div></div>`;
+}
+let wk=null;
+function renderReport(){
+  wk=wk||mon(today());const we=addD(wk,6),n=today(),inW=d=>d&&d>=wk&&d<=we;
+  const doneW=S.tasks.filter(t=>t.done&&inW(t.doneAt));
+  const prog=S.tasks.map(t=>{if(t.done&&inW(t.doneAt))return null;const L=t.log.filter(l=>inW(l.d));if(!L.length)return null;const b=t.log.filter(l=>l.d<wk).pop(),from=b?b.p:0,to=L[L.length-1].p;return to>from?{t,from,to}:null}).filter(Boolean);
+  const pend=S.tasks.filter(t=>!t.done).sort((x,y)=>((x.due||'9')<(y.due||'9')?-1:1));
+  const hab=S.habits.map(h=>({h,c:[...Array(7)].filter((_,i)=>h.log[addD(wk,i)]).length}));
+  const txt=`Weekly report ${wk} to ${we}\n\nCompleted (${doneW.length}):\n${doneW.map(t=>`- ${t.title} [${pname(t.project)}]`).join('\n')||'- none'}\n\nProgress made (${prog.length}):\n${prog.map(x=>`- ${x.t.title}: ${x.from}% -> ${x.to}%`).join('\n')||'- none'}\n\nStill pending (${pend.length}):\n${pend.map(t=>`- ${t.title} · ${t.prog}%${t.due?' · due '+t.due:''}${t.due&&t.due<n?' (OVERDUE)':''}`).join('\n')||'- none'}\n\nHabits:\n${hab.map(x=>`- ${x.h.name}: ${x.c}/7 days`).join('\n')||'- none'}`;
+  const item=(t,x)=>`<div class="li"><span class="dot" style="background:var(--c${QI[t.q]})"></span><span>${esc(t.title)}</span><small class="meta">${x}</small></div>`;
+  $('app').innerHTML=`<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="row"><button class="btn ghost sm" id="pw">← Prev</button><b style="font-family:Georgia,serif">${wk} to ${we}</b><button class="btn ghost sm" id="nw">Next →</button><button class="btn ghost sm" id="tw2">This week</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${doneW.length}</b><span>Completed</span></div><div class="kpi"><b>${prog.length}</b><span>Moved forward</span></div><div class="kpi"><b>${pend.length}</b><span>Still pending</span></div><div class="kpi"><b>${pend.filter(t=>t.due&&t.due<n).length}</b><span>Overdue</span></div></div>
+  <div class="grid2"><div class="panel sec"><h3>Done this week</h3>${doneW.map(t=>item(t,pname(t.project))).join('')||'<div class="empty">Nothing completed this week.</div>'}<h4>Progress made</h4>${prog.map(x=>item(x.t,`${x.from}% → ${x.to}%`)).join('')||'<div class="empty">No progress updates.</div>'}${hab.length?'<h4>Habits</h4>'+hab.map(x=>`<div class="pr"><div class="row"><span>${esc(x.h.name)}</span><span>${x.c}/7</span></div><div class="bar" style="height:6px"><i style="width:${x.c/7*100}%"></i></div></div>`).join(''):''}</div>
+  <div class="panel sec"><h3>Still pending</h3>${pend.map(t=>item(t,`${t.est?t.est+'h · ':''}${t.prog}%${t.due?' · due '+t.due.slice(5):''}${t.due&&t.due<n?' · overdue':''}`)).join('')||'<div class="empty">All clear.</div>'}</div></div>
+  <div class="panel"><h3>Copy-ready report</h3><textarea class="rep" id="rt" readonly>${esc(txt)}</textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Copy report</button></div></div>`;
+  $('pw').onclick=()=>{wk=addD(wk,-7);renderReport()};$('nw').onclick=()=>{wk=addD(wk,7);renderReport()};$('tw2').onclick=()=>{wk=mon(today());renderReport()};
+  $('cp').onclick=async()=>{$('rt').select();try{await navigator.clipboard.writeText(txt);$('cp').textContent='Copied ✓'}catch(e){document.execCommand&&document.execCommand('copy');$('cp').textContent='Selected, press copy'}};
+}
+function renderOverview(){
+  const T=S.tasks,tot=T.length,done=T.filter(t=>t.done).length,open=T.filter(t=>!t.done);
+  const subs=T.flatMap(t=>t.subs),sd=subs.filter(x=>x.done).length;
+  const best=Math.max(0,...S.habits.map(streak));
+  const hh=new Date().getHours(),g=hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
+  const cnt=k=>open.filter(t=>t.q===k).length,ot=open.length||1;
+  let off=0;const R=52,C=2*Math.PI*R;
+  const arcs=['q1','q2','q3','q4'].map((k,i)=>{const l=cnt(k)/ot*C;const a=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--c${i+1})" stroke-width="20" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=l;return a}).join('');
+  const days=[...Array(56)].map((_,i)=>ago(55-i));
+  const hm=days.map(d=>{const n=S.habits.filter(h=>h.log[dkey(d)]).length;const v=S.habits.length?n/S.habits.length:0;return `<div title="${d.toDateString()}: ${n} habit(s)" style="opacity:${v?.25+v*.75:.12}"></div>`}).join('');
+  const focus=open.filter(t=>t.q==='q1').slice(0,5);
+  $('app').innerHTML=`<div class="hero"><h2>${g}, welcome to Flaura</h2><p>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${open.length} open task${open.length===1?'':'s'} · ${S.habits.length} habit${S.habits.length===1?'':'s'} growing</p></div>
+  <div class="kpis"><div class="kpi"><b>${open.length}</b><span>Open tasks</span></div><div class="kpi"><b>${tot?Math.round(done/tot*100):0}%</b><span>Tasks completed</span></div><div class="kpi"><b>${subs.length?Math.round(sd/subs.length*100):0}%</b><span>Subtask progress</span></div><div class="kpi"><b>${best}</b><span>Best habit streak (days)</span></div></div>
+  <div class="grid2"><div class="panel"><h3>Priority mix</h3><div class="row" style="flex-wrap:nowrap;gap:18px"><svg viewBox="0 0 140 140" width="140" height="140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="20"/>${open.length?arcs:''}<text x="70" y="76" text-anchor="middle" font-size="24" font-family="Georgia,serif" fill="var(--ink)">${open.length}</text></svg>
+  <div class="leg">${Object.entries(Q).map(([k,v],i)=>`<div><i style="background:var(--c${i+1})"></i>${v[0]} · <b>${cnt(k)}</b></div>`).join('')}</div></div></div>
+  <div class="panel"><h3>Progress by project</h3>${S.projects.map(p=>{const pt=T.filter(t=>t.project===p.id),pd=pt.filter(t=>t.done).length;return `<div class="pr"><div class="row"><span>${esc(p.name)}</span><span>${pd}/${pt.length}</span></div><div class="bar" style="height:8px"><i style="width:${pt.length?pd/pt.length*100:0}%"></i></div></div>`}).join('')}</div></div>
+  <div class="grid2"><div class="panel"><h3>Focus now</h3>${focus.map(t=>`<div class="li"><span class="dot" style="background:var(--c1)"></span><span>${esc(t.title)}</span><small class="meta">${esc(pname(t.project))}</small></div>`).join('')||'<div class="empty">Nothing urgent and important. Lovely.</div>'}</div>
+  <div class="panel"><h3>Habit consistency · last 8 weeks</h3>${S.habits.length?`<div class="hm">${hm}</div>`:'<div class="empty">Add a habit to see your garden grow.</div>'}</div></div>`;
+}
+
+function renderTasks(){
+  const list=S.tasks.filter(t=>proj==='all'||t.project===proj);
+  $('app').innerHTML=`
+  <div class="projbar">
+    <button class="chip ${proj==='all'?'on':''}" data-p="all">All projects</button>
+    ${S.projects.map(p=>`<button class="chip ${proj===p.id?'on':''}" data-p="${p.id}"><i class="dot" style="background:${p.color};margin-right:6px"></i>${esc(p.name)}</button>`).join('')}
+    <button class="btn ghost sm" id="addP">+ Project</button>
+    ${proj!=='all'?'<button class="btn ghost sm" id="renP">Rename</button><button class="btn ghost sm" id="delP">Delete</button>':''}
+  </div>
+  <div class="add">
+    <input id="nt" placeholder="New task title" value="${esc(draft.t||'')}">
+    <select id="np">${S.projects.map(p=>`<option value="${p.id}" ${(draft.p||(proj!=='all'?proj:S.projects[0]?.id))===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+    <select id="nq">${Object.entries(Q).map(([k,v])=>`<option value="${k}" ${draft.q===k?'selected':''}>${v[1]}</option>`).join('')}</select>
+    <input id="ndu" type="text" readonly data-dp placeholder="Pick date" autocomplete="off" title="Deadline" value="${esc(draft.u||'')}"><button class="btn" id="addT">Add task</button>
+    <textarea id="nd" placeholder="Describe the task (optional)">${esc(draft.d||'')}</textarea>
+    <div class="tagrow"><span class="meta">Repeat (pick any):</span>${tgs('ntg',draft.g)}<input id="ne" type="number" min="0" step="0.5" placeholder="Estimate (hours, optional)" style="width:190px" value="${esc(draft.e||'')}"></div>
+  </div>
+  <div class="axis">${Object.entries(Q).map(([k,v])=>{const ts=list.filter(t=>t.q===k);return `
+    <div class="quad ${k}" data-q="${k}"><h3>${v[0]}</h3><small>${v[1]}</small>
+    ${ts.map(card).join('')||'<div class="empty">Drop tasks here</div>'}</div>`}).join('')}</div>`;
+  $('app').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{proj=b.dataset.p;render()});
+  $('addP').onclick=()=>ask('Project name','',n=>{const p={id:uid(),name:n,color:PC[S.projects.length%PC.length]};S.projects.push(p);proj=p.id;save();render()});
+  if($('renP'))$('renP').onclick=()=>{const p=S.projects.find(x=>x.id===proj);ask('Rename project',p.name,n=>{p.name=n;save();render()})};
+  if($('delP'))$('delP').onclick=()=>{if(S.projects.length<2)return ask('You need at least one project.',null,()=>{});ask('Delete this project and its tasks?',null,()=>{S.tasks=S.tasks.filter(t=>t.project!==proj);S.projects=S.projects.filter(p=>p.id!==proj);proj='all';save();render()})};
+  document.querySelector('.add').oninput=()=>{draft={t:$('nt').value,p:$('np').value,q:$('nq').value,d:$('nd').value,u:$('ndu').value,g:[...document.querySelectorAll('[name=ntg]:checked')].map(x=>x.value),e:$('ne').value}};
+  $('addT').onclick=()=>{const t=$('nt').value.trim();if(!t)return $('nt').focus();S.tasks.push({id:uid(),title:t,desc:$('nd').value,project:$('np').value,q:$('nq').value,done:false,subs:[],docs:[],prog:0,start:today(),due:$('ndu').value,doneAt:'',log:[],tags:[...document.querySelectorAll('[name=ntg]:checked')].map(x=>x.value),est:$('ne').value});draft={q:$('nq').value};save();render()};
+  $('nt').onkeydown=e=>{if(e.key==='Enter')$('addT').click()};
+  $('app').querySelectorAll('.task').forEach(el=>{
+    el.onclick=()=>{open=el.dataset.id;renderModal()};
+    el.ondragstart=e=>e.dataTransfer.setData('text/plain',el.dataset.id);
+  });
+  $('app').querySelectorAll('.quad').forEach(el=>{
+    el.ondragover=e=>e.preventDefault();
+    el.ondrop=e=>{e.preventDefault();const t=S.tasks.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(t){t.q=el.dataset.q;save();render()}};
+  });
+}
+function card(t){
+  const c=pcol(t.project),n=t.subs.length,d=t.subs.filter(s=>s.done).length;
+  return `<div class="task ${t.done?'done':''} ${estc(t)}" draggable="true" data-id="${t.id}" style="border:2px solid ${c};border-left-width:7px;background:color-mix(in srgb,${c} 13%,var(--card))">
+   <div class="t">${esc(t.title)}</div>
+   <div class="meta">${(t.tags||[]).map(g=>`<span class="tag">${g}</span>`).join('')}<span style="background:${c};color:#fff;padding:0 8px;border-radius:99px">${esc(pname(t.project))}</span>${t.est?`<span>⏱ ${t.est}h</span>`:''}${n?`<span>${d}/${n} subtasks</span>`:''}${t.docs.length?`<span>📎 ${t.docs.length}</span>`:''}${t.due?`<span>⏰ ${t.due.slice(5)}</span>`:''}<span>${t.prog}%</span></div>
+   <div class="bar"><i style="width:${t.prog}%"></i></div></div>`;
+}
+
+function renderModal(){
+  const t=S.tasks.find(x=>x.id===open);
+  if(!t){$('modal').innerHTML='';return}
+  $('modal').innerHTML=`<div class="modal" id="ov"><div class="sheet">
+   <div class="row"><input id="mt" value="${esc(t.title)}" style="flex:1;font-weight:600"><button class="x" id="cl">✕</button></div>
+   <textarea id="md" placeholder="Description" rows="3">${esc(t.desc)}</textarea>
+   <div class="row"><select id="mp" style="flex:1">${S.projects.map(p=>`<option value="${p.id}" ${p.id===t.project?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+   <select id="mq" style="flex:1">${Object.entries(Q).map(([k,v])=>`<option value="${k}" ${t.q===k?'selected':''}>${v[1]}</option>`).join('')}</select></div>
+   <div class="row"><span class="meta">Repeat (pick any):</span>${tgs('mtg',t.tags)}</div>
+   ${t.est>4?`<div class="meta" style="color:var(--c1)">⚠ Long task (${t.est}h): consider splitting it into subtasks.</div>`:''}
+   <div class="row"><label class="f">Estimate (h)<input id="me" type="number" min="0" step="0.5" placeholder="optional" value="${t.est}"></label><label class="f">Progress %<input id="mpg" type="number" min="0" max="100" value="${t.prog}"></label><label class="f">Start<input id="ms" type="text" readonly data-dp placeholder="Pick date" autocomplete="off" value="${t.start}"></label><label class="f">Deadline<input id="mdu" type="text" readonly data-dp placeholder="Pick date" autocomplete="off" value="${t.due}"></label></div>
+   <label class="li"><input type="checkbox" id="mdone" ${t.done?'checked':''}><span>Mark task as done</span></label>
+   <h4>Subtasks</h4>
+   ${t.subs.map(s=>`<div class="li ${s.done?'d':''}"><input type="checkbox" data-s="${s.id}" ${s.done?'checked':''}><span>${esc(s.text)}</span><button class="x" data-ds="${s.id}">✕</button></div>`).join('')||'<div class="empty">No subtasks yet</div>'}
+   <div class="row"><input id="ns" placeholder="Add subtask" style="flex:1"><button class="btn sm" id="as">Add</button></div>
+   <h4>Documents</h4>
+   ${t.docs.map(x=>`<div class="li"><span>${/^https?:\/\//i.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)}</span><button class="x" data-dd="${x.id}">✕</button></div>`).join('')||'<div class="empty">No documents linked</div>'}
+   <div class="row"><input id="dn" placeholder="Name" style="flex:1"><input id="du" placeholder="Link (https://…)" style="flex:2"><button class="btn sm" id="ad">Add</button></div>
+   <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn ghost sm" id="del">Delete task</button><button class="btn" id="ok">Done</button></div>
+  </div></div>`;
+  const m=$('modal'),close=()=>{open=null;m.innerHTML='';render()};
+  const upd=()=>{t.title=$('mt').value.trim()||t.title;t.desc=$('md').value;t.project=$('mp').value;t.q=$('mq').value;t.tags=[...document.querySelectorAll('[name=mtg]:checked')].map(x=>x.value);t.est=$('me').value;t.start=$('ms').value;t.due=$('mdu').value;const dn=$('mdone').checked,np=Math.max(0,Math.min(100,+$('mpg').value||0));if(dn!==t.done)setProg(t,dn?100:Math.min(t.prog,90));else if(np!==t.prog)setProg(t,np);$('mpg').value=t.prog;$('mdone').checked=t.done;save()};
+  ['mt','md','mp','mq','mdone','mpg','ms','mdu','me'].forEach(id=>$(id).onchange=upd);
+  m.querySelectorAll('[name=mtg]').forEach(c=>c.onchange=upd);
+  $('cl').onclick=$('ok').onclick=()=>{upd();close()};
+  $('ov').onclick=e=>{if(e.target.id==='ov'){upd();close()}};
+  m.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{upd();t.subs.find(s=>s.id===c.dataset.s).done=c.checked;save();renderModal()});
+  m.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{upd();t.subs=t.subs.filter(s=>s.id!==b.dataset.ds);save();renderModal()});
+  $('as').onclick=()=>{upd();const v=$('ns').value.trim();if(v){t.subs.push({id:uid(),text:v,done:false});save();renderModal();$('ns').focus()}};
+  $('ns').onkeydown=e=>{if(e.key==='Enter')$('as').click()};
+  m.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{upd();t.docs=t.docs.filter(x=>x.id!==b.dataset.dd);save();renderModal()});
+  $('ad').onclick=()=>{upd();const u=$('du').value.trim(),n=$('dn').value.trim()||u;if(u){t.docs.push({id:uid(),name:n,url:u});save();renderModal()}};
+  $('del').onclick=()=>ask('Delete this task?',null,()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id);save();close()});
+}
+
+function streak(h){let n=0;for(let i=h.log[dkey(ago(0))]?0:1;;i++){if(h.log[dkey(ago(i))])n++;else break}return n}
+function renderHabits(){
+  const days=[...Array(14)].map((_,i)=>ago(13-i));
+  $('app').innerHTML=`<div class="row"><input id="nh" placeholder="New habit (e.g. Read 20 minutes)" style="flex:1"><button class="btn" id="ah">Add habit</button></div>
+  ${S.habits.map(h=>{
+    const c30=[...Array(30)].filter((_,i)=>h.log[dkey(ago(i))]).length;
+    const total=Object.keys(h.log).filter(k=>h.log[k]).length;
+    return `<div class="hab"><div class="row" style="justify-content:space-between"><b>${esc(h.name)}</b><span><button class="btn ghost sm" data-r="${h.id}">Rename</button> <button class="btn ghost sm" data-d="${h.id}">Delete</button></span></div>
+    <div class="days">${days.map(d=>`<button class="day ${h.log[dkey(d)]?'on':''}" data-h="${h.id}" data-k="${dkey(d)}" title="${d.toDateString()}">${d.getDate()}</button>`).join('')}</div>
+    <div class="stats"><span>Streak <b>${streak(h)} days</b></span><span>Last 30 days <b>${Math.round(c30/30*100)}%</b> (${c30}/30)</span><span>Total <b>${total}</b></span></div>
+    <div class="bar"><i style="width:${c30/30*100}%"></i></div></div>`}).join('')||'<div class="empty" style="margin-top:14px">No habits yet. Add one above, then tap a day to check it off.</div>'}`;
+  $('ah').onclick=()=>{const v=$('nh').value.trim();if(v){S.habits.push({id:uid(),name:v,log:{}});save();renderHabits()}};
+  $('nh').onkeydown=e=>{if(e.key==='Enter')$('ah').click()};
+  $('app').querySelectorAll('.day').forEach(b=>b.onclick=()=>{const h=S.habits.find(x=>x.id===b.dataset.h);h.log[b.dataset.k]=!h.log[b.dataset.k];save();renderHabits()});
+  $('app').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const h=S.habits.find(x=>x.id===b.dataset.r);ask('Rename habit',h.name,n=>{h.name=n;save();renderHabits()})});
+  $('app').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>ask('Delete this habit?',null,()=>{S.habits=S.habits.filter(x=>x.id!==b.dataset.d);save();renderHabits()}));
+}
+(function(){
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let cal=null,cur=null,v=null;
+const close=()=>{if(cal){cal.remove();cal=null}};
+function pick(iso){const i=cur;i.value=iso;close();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
+function draw(){
+  const off=(new Date(v.y,v.m,1).getDay()+6)%7,nd=new Date(v.y,v.m+1,0).getDate(),sel=cur.value,td=today();
+  let c='';for(let i=0;i<off;i++)c+='<span></span>';
+  for(let d=1;d<=nd;d++){const iso=v.y+'-'+String(v.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');c+=`<button type="button" data-d="${iso}" class="${iso===td?'t':''} ${iso===sel?'s':''}">${d}</button>`}
+  cal.innerHTML=`<div class="ch"><button type="button" data-n="-1">‹</button><span>${MN[v.m]} ${v.y}</span><button type="button" data-n="1">›</button></div><div class="cg">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')}${c}</div><div class="cf"><button type="button" data-c="1">Clear</button><button type="button" data-t="1">Today</button></div>`;
+  cal.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pick(b.dataset.d));
+  cal.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{v.m+=+b.dataset.n;if(v.m<0){v.m=11;v.y--}if(v.m>11){v.m=0;v.y++}draw()});
+  cal.querySelector('[data-c]').onclick=()=>pick('');cal.querySelector('[data-t]').onclick=()=>pick(today());
+}
+function openCal(i){
+  close();cur=i;const b=/^\d{4}-\d\d-\d\d$/.test(i.value)?i.value:today();v={y:+b.slice(0,4),m:+b.slice(5,7)-1};
+  cal=document.createElement('div');cal.className='cal';document.body.appendChild(cal);draw();
+  const r=i.getBoundingClientRect(),h=cal.offsetHeight;
+  cal.style.left=Math.max(8,Math.min(r.left,innerWidth-288))+'px';
+  cal.style.top=(r.bottom+4+h>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('[data-dp]');if(i){e.preventDefault();openCal(i);return}if(cal&&!cal.contains(e.target))close()},true);
+})();
+render();
+</script>
+</body>
+</html>
