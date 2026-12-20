@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { FlauraState, Habit, HabitView } from '@/types/flaura';
 import { addD, dkey, fmtDate, mon, MONTHS, today } from '@/lib/dates';
 import {
+  formatMinutes,
   habitBestStreak,
+  habitCommittedMinutes,
   habitCount,
   habitPct,
   habitStreak,
@@ -30,6 +32,7 @@ export function HabitsTab({
   const [newHabitName, setNewHabitName] = useState('');
   const [newHabitCat, setNewHabitCat] = useState('General');
   const [newCustomCat, setNewCustomCat] = useState('');
+  const [newHabitEst, setNewHabitEst] = useState('');
   const [newCatInput, setNewCatInput] = useState('');
 
   const [manageCatsOpen, setManageCatsOpen] = useState(false);
@@ -41,6 +44,7 @@ export function HabitsTab({
   const [editName, setEditName] = useState('');
   const [editCat, setEditCat] = useState('General');
   const [editCustomCat, setEditCustomCat] = useState('');
+  const [editEst, setEditEst] = useState('');
 
   const t = today();
   const cats = syncCatsList(state.cats, state.habits);
@@ -111,11 +115,15 @@ export function HabitsTab({
       return {
         ...prev,
         cats: nextCats,
-        habits: [...prev.habits, { id: uid(), name, cat, log: {} }],
+        habits: [
+          ...prev.habits,
+          { id: uid(), name, cat, log: {}, est: newHabitEst, timeLog: {} },
+        ],
       };
     });
     setNewHabitName('');
     setNewCustomCat('');
+    setNewHabitEst('');
     if (newHabitCat === '__new') setNewHabitCat('General');
   };
 
@@ -126,9 +134,42 @@ export function HabitsTab({
       habits: prev.habits.map((h) => {
         if (h.id !== habitId) return h;
         const nextLog = { ...h.log };
-        if (nextLog[dateKey]) delete nextLog[dateKey];
-        else nextLog[dateKey] = true;
-        return { ...h, log: nextLog };
+        const nextTimeLog = { ...(h.timeLog || {}) };
+        if (nextLog[dateKey]) {
+          delete nextLog[dateKey];
+          delete nextTimeLog[dateKey];
+        } else {
+          nextLog[dateKey] = true;
+          const estNum = Number(h.est) || 0;
+          if (estNum > 0 && !nextTimeLog[dateKey]) {
+            nextTimeLog[dateKey] = estNum;
+          }
+        }
+        return { ...h, log: nextLog, timeLog: nextTimeLog };
+      }),
+    }));
+  };
+
+  const updateHabitDayTime = (
+    habitId: string,
+    dateKey: string,
+    rawValue: string
+  ) => {
+    if (dateKey > t) return;
+    onUpdateState((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h) => {
+        if (h.id !== habitId) return h;
+        const nextLog = { ...h.log };
+        const nextTimeLog = { ...(h.timeLog || {}) };
+        const mins = Math.max(0, Math.round(Number(rawValue) || 0));
+        if (rawValue === '' || mins <= 0) {
+          delete nextTimeLog[dateKey];
+        } else {
+          nextTimeLog[dateKey] = mins;
+          nextLog[dateKey] = true;
+        }
+        return { ...h, log: nextLog, timeLog: nextTimeLog };
       }),
     }));
   };
@@ -193,6 +234,18 @@ export function HabitsTab({
           ))}
           <option value="__new">＋ New category…</option>
         </select>
+        <input
+          type="number"
+          min="0"
+          step="5"
+          placeholder="Est (min)"
+          title="Estimated minutes per session"
+          value={newHabitEst}
+          onChange={(e) => setNewHabitEst(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleAddHabit();
+          }}
+        />
         <button type="button" className="btn" onClick={handleAddHabit}>
           Add habit
         </button>
@@ -314,19 +367,44 @@ export function HabitsTab({
             />
           </div>
           {filteredHabits.length ? (
-            filteredHabits.map((h) => (
-              <label key={h.id} className="li hrow">
-                <input
-                  type="checkbox"
-                  checked={Boolean(h.log[anchorDate])}
-                  disabled={anchorDate > t}
-                  onChange={() => toggleHabitDay(h.id, anchorDate)}
-                />
-                <span>{h.name}</span>
-                <span className="tag">{h.cat}</span>
-                <small className="meta">🔥 {habitStreak(h)}</small>
-              </label>
-            ))
+            filteredHabits.map((h) => {
+              const estNum = Number(h.est) || 0;
+              const committed = h.timeLog?.[anchorDate] ?? '';
+              return (
+                <div key={h.id} className="li hrow">
+                  <label className="row" style={{ flex: 1, cursor: 'pointer', margin: 0 }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(h.log[anchorDate])}
+                      disabled={anchorDate > t}
+                      onChange={() => toggleHabitDay(h.id, anchorDate)}
+                    />
+                    <span>{h.name}</span>
+                  </label>
+                  <span className="tag">{h.cat}</span>
+                  {estNum > 0 && (
+                    <small className="meta">Est {formatMinutes(estNum)}</small>
+                  )}
+                  <label className="h-time-wrap meta">
+                    <span>Committed</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="5"
+                      className="h-time-in"
+                      disabled={anchorDate > t}
+                      placeholder={estNum > 0 ? String(estNum) : '0'}
+                      value={committed}
+                      onChange={(e) =>
+                        updateHabitDayTime(h.id, anchorDate, e.target.value)
+                      }
+                    />
+                    <span>m</span>
+                  </label>
+                  <small className="meta">🔥 {habitStreak(h)}</small>
+                </div>
+              );
+            })
           ) : (
             <div className="empty">No habits yet. Add one above.</div>
           )}
@@ -350,39 +428,55 @@ export function HabitsTab({
                 ))}
                 <th>Done</th>
                 <th>%</th>
+                <th>Est</th>
+                <th>Time</th>
               </tr>
             </thead>
             <tbody>
               {filteredHabits.length ? (
-                filteredHabits.map((h) => (
-                  <tr key={h.id}>
-                    <td style={{ minWidth: 140 }}>
-                      {h.name}
-                      <br />
-                      <span className="tag">{h.cat}</span>
-                    </td>
-                    {days.map((d) => (
-                      <td key={d} style={{ textAlign: 'center' }}>
-                        <button
-                          type="button"
-                          className={`hc ${h.log[d] ? 'on' : ''} ${d > t ? 'f' : ''} ${d === t ? 'today' : ''}`}
-                          disabled={d > t}
-                          title={`${h.name} · ${d}`}
-                          onClick={() => toggleHabitDay(h.id, d)}
-                        />
+                filteredHabits.map((h) => {
+                  const estNum = Number(h.est) || 0;
+                  const committedTotal = habitCommittedMinutes(
+                    h,
+                    rangeStart,
+                    rangeEnd
+                  );
+                  return (
+                    <tr key={h.id}>
+                      <td style={{ minWidth: 140 }}>
+                        {h.name}
+                        <br />
+                        <span className="tag">{h.cat}</span>
                       </td>
-                    ))}
-                    <td style={{ textAlign: 'center' }}>
-                      {habitCount(h, rangeStart, rangeEnd)}
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      {habitPct(h, rangeStart, rangeEnd)}%
-                    </td>
-                  </tr>
-                ))
+                      {days.map((d) => (
+                        <td key={d} style={{ textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            className={`hc ${h.log[d] ? 'on' : ''} ${d > t ? 'f' : ''} ${d === t ? 'today' : ''}`}
+                            disabled={d > t}
+                            title={`${h.name} · ${d}`}
+                            onClick={() => toggleHabitDay(h.id, d)}
+                          />
+                        </td>
+                      ))}
+                      <td style={{ textAlign: 'center' }}>
+                        {habitCount(h, rangeStart, rangeEnd)}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {habitPct(h, rangeStart, rangeEnd)}%
+                      </td>
+                      <td style={{ textAlign: 'center' }} className="meta">
+                        {estNum > 0 ? formatMinutes(estNum) : '—'}
+                      </td>
+                      <td style={{ textAlign: 'center', fontWeight: 600 }}>
+                        {formatMinutes(committedTotal)}
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
-                  <td colSpan={days.length + 3} className="empty">
+                  <td colSpan={days.length + 5} className="empty">
                     No habits yet. Add one above.
                   </td>
                 </tr>
@@ -476,6 +570,7 @@ export function HabitsTab({
                         setEditName(h.name);
                         setEditCat(h.cat);
                         setEditCustomCat('');
+                        setEditEst(h.est !== undefined && h.est !== '' ? String(h.est) : '');
                       }}
                     >
                       Edit
@@ -501,6 +596,19 @@ export function HabitsTab({
                   </span>
                   <span>
                     30 days <b>{habitPct(h, addD(t, -29), t)}%</b>
+                  </span>
+                  {Number(h.est) > 0 && (
+                    <span>
+                      Est <b>{formatMinutes(Number(h.est))}/day</b>
+                    </span>
+                  )}
+                  <span>
+                    {periodLabel} time{' '}
+                    <b>{formatMinutes(habitCommittedMinutes(h, rangeStart, rangeEnd))}</b>
+                  </span>
+                  <span>
+                    30d time{' '}
+                    <b>{formatMinutes(habitCommittedMinutes(h, addD(t, -29), t))}</b>
                   </span>
                 </div>
                 <div className="bar" style={{ height: 6 }}>
@@ -712,6 +820,17 @@ export function HabitsTab({
                 onChange={(e) => setEditCustomCat(e.target.value)}
               />
             )}
+            <label className="f">
+              <span>Estimated time (min / session)</span>
+              <input
+                type="number"
+                min="0"
+                step="5"
+                placeholder="Optional (e.g. 30)"
+                value={editEst}
+                onChange={(e) => setEditEst(e.target.value)}
+              />
+            </label>
             <div className="row" style={{ justifyContent: 'flex-end' }}>
               <button
                 type="button"
@@ -736,6 +855,7 @@ export function HabitsTab({
                             ...h,
                             name: editName.trim() || h.name,
                             cat: nextCat,
+                            est: editEst,
                           }
                         : h
                     );

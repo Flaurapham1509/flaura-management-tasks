@@ -119,6 +119,9 @@ export function normalizeState(raw: unknown): FlauraState {
       name: h.name || 'Untitled habit',
       cat: h.cat || 'General',
       log: h.log && typeof h.log === 'object' ? { ...h.log } : {},
+      est: h.est ?? '',
+      timeLog:
+        h.timeLog && typeof h.timeLog === 'object' ? { ...h.timeLog } : {},
     })
   );
 
@@ -238,4 +241,23 @@ export function elapsedDays(a: string, b: string): number {
 export function habitPct(h: Habit, a: string, b: string): number {
   const e = elapsedDays(a, b);
   return e ? Math.round((habitCount(h, a, b) / e) * 100) : 0;
+}
+
+export function habitCommittedMinutes(h: Habit, a: string, b: string): number {
+  const tl = h.timeLog || {};
+  let total = 0;
+  for (let d = a; d <= b; d = addD(d, 1)) {
+    const v = Number(tl[d]) || 0;
+    if (v > 0) total += v;
+  }
+  return total;
+}
+
+export function formatMinutes(mins: number): string {
+  const m = Math.round(mins);
+  if (m <= 0) return '0m';
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem ? `${h}h ${rem}m` : `${h}h`;
 }

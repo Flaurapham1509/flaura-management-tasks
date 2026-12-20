@@ -61,6 +61,8 @@ export interface Habit {
   name: string;
   cat: string;
   log: Record<string, boolean>;
+  est?: string | number;
+  timeLog?: Record<string, number>;
 }
 
 export interface FlauraState {

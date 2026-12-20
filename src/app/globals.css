@@ -290,7 +290,7 @@ textarea {
 }
 
 .add.addh {
-  grid-template-columns: 2fr 1fr auto;
+  grid-template-columns: 2fr 1fr 120px auto;
 }
 
 @media (max-width: 720px) {
@@ -1325,4 +1325,17 @@ label.f input {
 .tl-item:hover {
   background: var(--bg);
   border-radius: 8px;
+}
+
+.h-time-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.h-time-in {
+  width: 62px;
+  padding: 3px 6px !important;
+  font-size: 12px !important;
+  text-align: right;
 }
