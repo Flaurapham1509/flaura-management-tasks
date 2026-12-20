@@ -54,6 +54,10 @@ export function MatrixTab({
   const filteredTasks = state.tasks.filter(
     (t) => selectedProject === 'all' || t.project === selectedProject
   );
+  const todoTasks = filteredTasks.filter((t) => !t.done);
+  const doneTasks = filteredTasks
+    .filter((t) => t.done)
+    .sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
 
   const handleAdd = () => {
     const trimmed = title.trim();
@@ -89,6 +93,90 @@ export function MatrixTab({
   };
 
   const currentProjectObj = state.projects.find((x) => x.id === selectedProject);
+
+  const renderTaskCard = (t: Task, isDoneSection: boolean) => {
+    const col = projectColor(state.projects, t.project);
+    const subTotal = t.subs.length;
+    const subDone = t.subs.filter((s) => s.done).length;
+    return (
+      <div
+        key={t.id}
+        className={`task ${t.done ? 'done' : ''} ${isDoneSection ? '' : estClass(t)}`}
+        draggable={!isDoneSection}
+        onDragStart={(e) => {
+          if (!isDoneSection) e.dataTransfer.setData('text/plain', t.id);
+        }}
+        onClick={() => onOpenTask(t.id)}
+        style={{
+          border: `2px solid ${col}`,
+          borderLeftWidth: 7,
+          background: `color-mix(in srgb, ${col} 13%, var(--card))`,
+        }}
+      >
+        <div className="crow">
+          <div className="t">{t.title}</div>
+          <span className="td-act">
+            <button
+              type="button"
+              className="x"
+              title="Edit task"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenTask(t.id);
+              }}
+            >
+              ✎
+            </button>
+            <button
+              type="button"
+              className="x"
+              title="Delete task"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDeleteTask(t.id);
+              }}
+            >
+              ✕
+            </button>
+          </span>
+        </div>
+        <div className="meta">
+          {isDoneSection && <span className="tag">{QUADRANTS[t.q][0]}</span>}
+          {t.tags.map((g) => (
+            <span key={g} className="tag">
+              {g}
+            </span>
+          ))}
+          <span
+            style={{
+              background: col,
+              color: '#fff',
+              padding: '0 8px',
+              borderRadius: 99,
+            }}
+          >
+            {projectName(state.projects, t.project)}
+          </span>
+          {t.est !== '' && Number(t.est) > 0 && <span>⏱ {t.est}h</span>}
+          {subTotal > 0 && (
+            <span>
+              {subDone}/{subTotal} subtasks
+            </span>
+          )}
+          {t.docs.length > 0 && <span>📎 {t.docs.length}</span>}
+          {isDoneSection && t.doneAt ? (
+            <span>✓ {t.doneAt.slice(5)}</span>
+          ) : (
+            t.due && <span>⏰ {t.due.slice(5)}</span>
+          )}
+          <span>{t.prog}%</span>
+        </div>
+        <div className="bar">
+          <i style={{ width: `${t.prog}%` }} />
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -201,10 +289,15 @@ export function MatrixTab({
         </div>
       </div>
 
+      <div className="matrix-subhead">
+        <h3>Tasks to do</h3>
+        <span className="meta">{todoTasks.length} remaining</span>
+      </div>
+
       <div className="axis">
         {(Object.entries(QUADRANTS) as [Quadrant, [string, string]][]).map(
           ([k, v]) => {
-            const quadTasks = filteredTasks.filter((t) => t.q === k);
+            const quadTasks = todoTasks.filter((t) => t.q === k);
             return (
               <div
                 key={k}
@@ -219,92 +312,27 @@ export function MatrixTab({
                 <h3>{v[0]}</h3>
                 <small>{v[1]}</small>
                 {quadTasks.length ? (
-                  quadTasks.map((t) => {
-                    const col = projectColor(state.projects, t.project);
-                    const subTotal = t.subs.length;
-                    const subDone = t.subs.filter((s) => s.done).length;
-                    return (
-                      <div
-                        key={t.id}
-                        className={`task ${t.done ? 'done' : ''} ${estClass(t)}`}
-                        draggable
-                        onDragStart={(e) =>
-                          e.dataTransfer.setData('text/plain', t.id)
-                        }
-                        onClick={() => onOpenTask(t.id)}
-                        style={{
-                          border: `2px solid ${col}`,
-                          borderLeftWidth: 7,
-                          background: `color-mix(in srgb, ${col} 13%, var(--card))`,
-                        }}
-                      >
-                        <div className="crow">
-                          <div className="t">{t.title}</div>
-                          <span className="td-act">
-                            <button
-                              type="button"
-                              className="x"
-                              title="Edit task"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenTask(t.id);
-                              }}
-                            >
-                              ✎
-                            </button>
-                            <button
-                              type="button"
-                              className="x"
-                              title="Delete task"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteTask(t.id);
-                              }}
-                            >
-                              ✕
-                            </button>
-                          </span>
-                        </div>
-                        <div className="meta">
-                          {t.tags.map((g) => (
-                            <span key={g} className="tag">
-                              {g}
-                            </span>
-                          ))}
-                          <span
-                            style={{
-                              background: col,
-                              color: '#fff',
-                              padding: '0 8px',
-                              borderRadius: 99,
-                            }}
-                          >
-                            {projectName(state.projects, t.project)}
-                          </span>
-                          {t.est !== '' && Number(t.est) > 0 && (
-                            <span>⏱ {t.est}h</span>
-                          )}
-                          {subTotal > 0 && (
-                            <span>
-                              {subDone}/{subTotal} subtasks
-                            </span>
-                          )}
-                          {t.docs.length > 0 && <span>📎 {t.docs.length}</span>}
-                          {t.due && <span>⏰ {t.due.slice(5)}</span>}
-                          <span>{t.prog}%</span>
-                        </div>
-                        <div className="bar">
-                          <i style={{ width: `${t.prog}%` }} />
-                        </div>
-                      </div>
-                    );
-                  })
+                  quadTasks.map((t) => renderTaskCard(t, false))
                 ) : (
                   <div className="empty">Drop tasks here</div>
                 )}
               </div>
             );
           }
+        )}
+      </div>
+
+      <div className="panel matrix-done-panel">
+        <div className="matrix-subhead" style={{ marginTop: 0 }}>
+          <h3>Tasks done</h3>
+          <span className="meta">{doneTasks.length} completed</span>
+        </div>
+        {doneTasks.length ? (
+          <div className="done-grid">
+            {doneTasks.map((t) => renderTaskCard(t, true))}
+          </div>
+        ) : (
+          <div className="empty">No completed tasks yet.</div>
         )}
       </div>
     </>

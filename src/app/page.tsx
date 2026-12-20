@@ -203,7 +203,12 @@ export default function FlauraDashboardPage() {
           />
         )}
 
-        {tab === 'timeline' && <TimelineTab state={state} />}
+        {tab === 'timeline' && (
+          <TimelineTab
+            state={state}
+            onOpenTask={(id) => setOpenTaskId(id)}
+          />
+        )}
 
         {tab === 'report' && <ReportTab state={state} />}
 

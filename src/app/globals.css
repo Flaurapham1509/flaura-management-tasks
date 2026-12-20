@@ -1240,3 +1240,89 @@ label.f input {
   color: #1a73c8;
   border-color: #fff;
 }
+
+.matrix-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 2px 8px;
+}
+
+.matrix-subhead h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 19px;
+}
+
+.matrix-done-panel {
+  margin-top: 16px;
+}
+
+.done-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.done-grid .task {
+  margin-top: 0;
+  opacity: 0.88;
+}
+
+.tl-year-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 720px) {
+  .tl-year-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.tl-month-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 11px;
+  color: var(--mut);
+}
+
+.tl-month-pill.has {
+  background: var(--q2);
+  color: var(--ink);
+  border-color: var(--c2);
+}
+
+.tl-groups {
+  display: grid;
+  gap: 12px;
+}
+
+.tl-group {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.tl-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.tl-item:hover {
+  background: var(--bg);
+  border-radius: 8px;
+}
