@@ -1221,7 +1221,7 @@ label.f input {
 :root[data-skin="fresh"] .hero .script {
   display: block;
   margin-top: 8px;
-  font: 500 clamp(26px, 4vw, 40px) / 1.2 var(--script), "Brush Script MT", cursive;
+  font: 500 clamp(26px, 4vw, 40px) / 1.2 "Dancing Script", "Brush Script MT", cursive;
 }
 
 :root[data-skin="fresh"] .hero p {

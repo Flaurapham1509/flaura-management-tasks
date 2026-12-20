@@ -232,7 +232,7 @@ export function OverviewTab({ state, skin, onNavigate }: OverviewTabProps) {
         {showPhoto && (
           <span className={`ph ${skin}`}>
             <img
-              src={`/images/${skin}.jpg`}
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/images/${skin}.jpg`}
               alt=""
               onError={() => setImgError((prev) => ({ ...prev, [skin]: true }))}
             />
