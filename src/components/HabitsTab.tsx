@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FlauraState, Habit, HabitView } from '@/types/flaura';
 import { addD, dkey, fmtDate, mon, MONTHS, today } from '@/lib/dates';
 import {
+  categoryColor,
   formatMinutes,
   habitBestStreak,
   habitCommittedMinutes,
@@ -323,16 +324,23 @@ export function HabitsTab({
         >
           All categories
         </button>
-        {cats.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className={`chip ${catFilter === c ? 'on' : ''}`}
-            onClick={() => setCatFilter(c)}
-          >
-            {c}
-          </button>
-        ))}
+        {cats.map((c) => {
+          const catCol = categoryColor(cats, c);
+          return (
+            <button
+              key={c}
+              type="button"
+              className={`chip ${catFilter === c ? 'on' : ''}`}
+              onClick={() => setCatFilter(c)}
+            >
+              <i
+                className="dot"
+                style={{ background: catCol, marginRight: 6 }}
+              />
+              {c}
+            </button>
+          );
+        })}
         <button
           type="button"
           className="btn ghost sm"
@@ -370,8 +378,16 @@ export function HabitsTab({
             filteredHabits.map((h) => {
               const estNum = Number(h.est) || 0;
               const committed = h.timeLog?.[anchorDate] ?? '';
+              const catCol = categoryColor(cats, h.cat);
               return (
-                <div key={h.id} className="li hrow">
+                <div
+                  key={h.id}
+                  className="li hrow"
+                  style={{
+                    borderLeft: `4px solid ${catCol}`,
+                    background: `color-mix(in srgb, ${catCol} 10%, var(--card))`,
+                  }}
+                >
                   <label className="row" style={{ flex: 1, cursor: 'pointer', margin: 0 }}>
                     <input
                       type="checkbox"
@@ -381,7 +397,16 @@ export function HabitsTab({
                     />
                     <span>{h.name}</span>
                   </label>
-                  <span className="tag">{h.cat}</span>
+                  <span
+                    className="tag"
+                    style={{
+                      background: catCol,
+                      color: '#fff',
+                      borderColor: catCol,
+                    }}
+                  >
+                    {h.cat}
+                  </span>
                   {estNum > 0 && (
                     <small className="meta">Est {formatMinutes(estNum)}</small>
                   )}
@@ -441,12 +466,33 @@ export function HabitsTab({
                     rangeStart,
                     rangeEnd
                   );
+                  const catCol = categoryColor(cats, h.cat);
                   return (
-                    <tr key={h.id}>
-                      <td style={{ minWidth: 140 }}>
+                    <tr
+                      key={h.id}
+                      style={{
+                        background: `color-mix(in srgb, ${catCol} 9%, transparent)`,
+                      }}
+                    >
+                      <td
+                        style={{
+                          minWidth: 140,
+                          borderLeft: `4px solid ${catCol}`,
+                          paddingLeft: 8,
+                        }}
+                      >
                         {h.name}
                         <br />
-                        <span className="tag">{h.cat}</span>
+                        <span
+                          className="tag"
+                          style={{
+                            background: catCol,
+                            color: '#fff',
+                            borderColor: catCol,
+                          }}
+                        >
+                          {h.cat}
+                        </span>
                       </td>
                       {days.map((d) => (
                         <td key={d} style={{ textAlign: 'center' }}>
@@ -455,6 +501,11 @@ export function HabitsTab({
                             className={`hc ${h.log[d] ? 'on' : ''} ${d > t ? 'f' : ''} ${d === t ? 'today' : ''}`}
                             disabled={d > t}
                             title={`${h.name} · ${d}`}
+                            style={
+                              h.log[d]
+                                ? { background: catCol, borderColor: catCol }
+                                : undefined
+                            }
                             onClick={() => toggleHabitDay(h.id, d)}
                           />
                         </td>
@@ -517,19 +568,26 @@ export function HabitsTab({
             </div>
           </div>
           {catRows.length ? (
-            catRows.map((x) => (
-              <div key={x.c} className="pr">
-                <div className="row">
-                  <span>
-                    {x.c} · {x.n} habit{x.n === 1 ? '' : 's'}
-                  </span>
-                  <span>{x.p}%</span>
+            catRows.map((x) => {
+              const catCol = categoryColor(cats, x.c);
+              return (
+                <div key={x.c} className="pr">
+                  <div className="row">
+                    <span>
+                      <i
+                        className="dot"
+                        style={{ background: catCol, marginRight: 6 }}
+                      />
+                      {x.c} · {x.n} habit{x.n === 1 ? '' : 's'}
+                    </span>
+                    <span>{x.p}%</span>
+                  </div>
+                  <div className="bar" style={{ height: 8 }}>
+                    <i style={{ width: `${x.p}%`, background: catCol }} />
+                  </div>
                 </div>
-                <div className="bar" style={{ height: 8 }}>
-                  <i style={{ width: `${x.p}%` }} />
-                </div>
-              </div>
-            ))
+              );
+            })
           ) : (
             <div className="empty">Add habits to see consistency.</div>
           )}
@@ -557,10 +615,34 @@ export function HabitsTab({
         <div className="panel">
           <h3>Habit consistency</h3>
           {filteredHabits.length ? (
-            filteredHabits.map((h) => (
-              <div key={h.id} className="pr">
-                <div className="row">
-                  <b>{h.name}</b>
+            filteredHabits.map((h) => {
+              const catCol = categoryColor(cats, h.cat);
+              return (
+                <div
+                  key={h.id}
+                  className="pr"
+                  style={{
+                    borderLeft: `4px solid ${catCol}`,
+                    background: `color-mix(in srgb, ${catCol} 8%, transparent)`,
+                    padding: '8px 10px',
+                    borderRadius: 10,
+                    marginBottom: 8,
+                  }}
+                >
+                  <div className="row">
+                    <span className="row" style={{ gap: 6 }}>
+                      <b>{h.name}</b>
+                      <span
+                        className="tag"
+                        style={{
+                          background: catCol,
+                          color: '#fff',
+                          borderColor: catCol,
+                        }}
+                      >
+                        {h.cat}
+                      </span>
+                    </span>
                   <span>
                     <button
                       type="button"
@@ -612,10 +694,16 @@ export function HabitsTab({
                   </span>
                 </div>
                 <div className="bar" style={{ height: 6 }}>
-                  <i style={{ width: `${habitPct(h, addD(t, -29), t)}%` }} />
+                  <i
+                    style={{
+                      width: `${habitPct(h, addD(t, -29), t)}%`,
+                      background: catCol,
+                    }}
+                  />
                 </div>
               </div>
-            ))
+              );
+            })
           ) : (
             <div className="empty">Nothing to show yet.</div>
           )}

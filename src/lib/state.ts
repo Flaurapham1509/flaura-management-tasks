@@ -214,6 +214,12 @@ export function projectName(projects: Project[], id: string): string {
   return projects.find((p) => p.id === id)?.name || '—';
 }
 
+export function categoryColor(cats: string[], cat: string): string {
+  const idx = cats.indexOf(cat);
+  const i = idx >= 0 ? idx : 0;
+  return PROJECT_COLORS[i % PROJECT_COLORS.length];
+}
+
 export function habitStreak(h: Habit): number {
   const td = today();
   let n = 0;
