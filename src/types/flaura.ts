@@ -18,6 +18,7 @@ export interface Subtask {
   id: string;
   text: string;
   done: boolean;
+  timeSpent?: string | number;
 }
 
 export interface DocLink {

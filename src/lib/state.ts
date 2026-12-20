@@ -145,7 +145,14 @@ export function normalizeState(raw: unknown): FlauraState {
       project: t.project || projects[0].id,
       q: (['q1', 'q2', 'q3', 'q4'].includes(t.q) ? t.q : 'q1') as Quadrant,
       done,
-      subs: Array.isArray(t.subs) ? t.subs : [],
+      subs: Array.isArray(t.subs)
+        ? t.subs.map((s) => ({
+            id: s.id || uid(),
+            text: s.text || '',
+            done: Boolean(s.done),
+            timeSpent: s.timeSpent ?? '',
+          }))
+        : [],
       docs: Array.isArray(t.docs) ? t.docs : [],
       prog,
       start: t.start ?? '',
@@ -174,6 +181,14 @@ export function applyTaskProgress(task: Task, rawValue: number | string): Task {
     done,
     doneAt,
   };
+}
+
+export function taskTimeSpent(t: Task): number {
+  const total = t.subs.reduce((sum, s) => {
+    const v = Number(s.timeSpent) || 0;
+    return v > 0 ? sum + v : sum;
+  }, 0);
+  return Math.round(total * 100) / 100;
 }
 
 export function statusOf(t: Task): TaskStatus {

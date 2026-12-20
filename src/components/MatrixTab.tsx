@@ -10,6 +10,7 @@ import {
   projectName,
   QUADRANTS,
   REPEAT_TAGS,
+  taskTimeSpent,
   uid,
 } from '@/lib/state';
 import { DatePicker } from './DatePicker';
@@ -98,6 +99,8 @@ export function MatrixTab({
     const col = projectColor(state.projects, t.project);
     const subTotal = t.subs.length;
     const subDone = t.subs.filter((s) => s.done).length;
+    const spent = taskTimeSpent(t);
+    const estNum = Number(t.est) || 0;
     return (
       <div
         key={t.id}
@@ -157,7 +160,16 @@ export function MatrixTab({
           >
             {projectName(state.projects, t.project)}
           </span>
-          {t.est !== '' && Number(t.est) > 0 && <span>⏱ {t.est}h</span>}
+          {(estNum > 0 || spent > 0) && (
+            <span
+              style={{
+                color: estNum > 0 && spent > estNum ? 'var(--c1)' : undefined,
+              }}
+              title="Time spent / Time estimated"
+            >
+              ⏱ {spent > 0 && estNum > 0 ? `${spent}h / ${estNum}h` : spent > 0 ? `${spent}h spent` : `${estNum}h`}
+            </span>
+          )}
           {subTotal > 0 && (
             <span>
               {subDone}/{subTotal} subtasks

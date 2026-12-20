@@ -6,6 +6,7 @@ import {
   applyTaskProgress,
   QUADRANTS,
   REPEAT_TAGS,
+  taskTimeSpent,
   uid,
 } from '@/lib/state';
 import { DatePicker } from './DatePicker';
@@ -26,8 +27,12 @@ export function TaskModal({
   onClose,
 }: TaskModalProps) {
   const [newSub, setNewSub] = useState('');
+  const [newSubTime, setNewSubTime] = useState('');
   const [docName, setDocName] = useState('');
   const [docUrl, setDocUrl] = useState('');
+
+  const totalSpent = taskTimeSpent(task);
+  const estNum = Number(task.est) || 0;
 
   const patch = (partial: Partial<Task>) => {
     onUpdate({ ...task, ...partial });
@@ -53,8 +58,14 @@ export function TaskModal({
   const addSubtask = () => {
     const text = newSub.trim();
     if (!text) return;
-    patch({ subs: [...task.subs, { id: uid(), text, done: false }] });
+    patch({
+      subs: [
+        ...task.subs,
+        { id: uid(), text, done: false, timeSpent: newSubTime },
+      ],
+    });
     setNewSub('');
+    setNewSubTime('');
   };
 
   const addDoc = () => {
@@ -181,6 +192,40 @@ export function TaskModal({
           </label>
         </div>
 
+        {(estNum > 0 || totalSpent > 0) && (
+          <div
+            className="row meta"
+            style={{
+              justifyContent: 'space-between',
+              padding: '6px 10px',
+              borderRadius: 10,
+              background: 'var(--bg)',
+              border: '1px solid var(--line)',
+            }}
+          >
+            <span>
+              Time estimated: <b>{estNum}h</b>
+            </span>
+            <span>
+              Time spent (subtasks): <b>{totalSpent}h</b>
+            </span>
+            {estNum > 0 && (
+              <span
+                style={{
+                  color: totalSpent > estNum ? 'var(--c1)' : 'var(--c2)',
+                  fontWeight: 600,
+                }}
+              >
+                {totalSpent > estNum
+                  ? `+${Math.round((totalSpent - estNum) * 100) / 100}h over`
+                  : totalSpent === estNum
+                    ? 'On estimate ✓'
+                    : `${Math.round((estNum - totalSpent) * 100) / 100}h remaining`}
+              </span>
+            )}
+          </div>
+        )}
+
         <label className="li">
           <input
             type="checkbox"
@@ -190,7 +235,10 @@ export function TaskModal({
           <span>Mark task as done</span>
         </label>
 
-        <h4>Subtasks</h4>
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h4 style={{ margin: 0 }}>Subtasks</h4>
+          <span className="meta">Total spent: <b>{totalSpent}h</b></span>
+        </div>
         {task.subs.length ? (
           task.subs.map((s) => (
             <div key={s.id} className={`li ${s.done ? 'd' : ''}`}>
@@ -221,6 +269,25 @@ export function TaskModal({
                 }}
                 aria-label="Subtask"
               />
+              <label className="h-time-wrap meta" title="Time spent (hours)">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.25"
+                  placeholder="0"
+                  className="h-time-in"
+                  value={s.timeSpent ?? ''}
+                  onChange={(e) =>
+                    patch({
+                      subs: task.subs.map((x) =>
+                        x.id === s.id ? { ...x, timeSpent: e.target.value } : x
+                      ),
+                    })
+                  }
+                  aria-label="Subtask time spent (hours)"
+                />
+                <span>h</span>
+              </label>
               <button
                 type="button"
                 className="x"
@@ -247,6 +314,22 @@ export function TaskModal({
               }
             }}
             style={{ flex: 1 }}
+          />
+          <input
+            type="number"
+            min="0"
+            step="0.25"
+            placeholder="Spent (h)"
+            title="Time spent on subtask (hours)"
+            value={newSubTime}
+            onChange={(e) => setNewSubTime(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addSubtask();
+              }
+            }}
+            style={{ width: 96 }}
           />
           <button type="button" className="btn sm" onClick={addSubtask}>
             Add

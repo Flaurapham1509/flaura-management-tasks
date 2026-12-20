@@ -10,6 +10,7 @@ import {
   QUADRANT_INDEX,
   QUADRANTS,
   statusOf,
+  taskTimeSpent,
 } from '@/lib/state';
 import { DatePicker } from './DatePicker';
 
@@ -133,6 +134,7 @@ export function BacklogTab({
               <th>Project</th>
               <th>Repeat</th>
               <th>Est. (h)</th>
+              <th>Spent (h)</th>
               <th>Priority</th>
               <th>Progress %</th>
               <th></th>
@@ -183,6 +185,25 @@ export function BacklogTab({
                           onUpdateTask({ ...t, est: e.target.value })
                         }
                       />
+                    </td>
+                    <td>
+                      {(() => {
+                        const spent = taskTimeSpent(t);
+                        const estNum = Number(t.est) || 0;
+                        return (
+                          <span
+                            style={{
+                              color:
+                                estNum > 0 && spent > estNum
+                                  ? 'var(--c1)'
+                                  : undefined,
+                              fontWeight: spent > 0 ? 600 : undefined,
+                            }}
+                          >
+                            {spent > 0 ? `${spent}h` : '—'}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td>
                       <span
@@ -246,7 +267,7 @@ export function BacklogTab({
               })
             ) : (
               <tr>
-                <td colSpan={11} className="empty">
+                <td colSpan={12} className="empty">
                   No tasks match.
                 </td>
               </tr>
