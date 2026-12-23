@@ -22,6 +22,7 @@ interface MatrixTabProps {
   onOpenTask: (id: string) => void;
   onDeleteTask: (id: string) => void;
   onAddTask: (task: Task) => void;
+  onUpdateTask: (task: Task) => void;
   onMoveTask: (taskId: string, q: Quadrant) => void;
   onAddProject: () => void;
   onEditProject: (project: Project) => void;
@@ -35,6 +36,7 @@ export function MatrixTab({
   onOpenTask,
   onDeleteTask,
   onAddTask,
+  onUpdateTask,
   onMoveTask,
   onAddProject,
   onEditProject,
@@ -183,6 +185,35 @@ export function MatrixTab({
           )}
           <span>{t.prog}%</span>
         </div>
+        {t.subs.length > 0 && (
+          <ul
+            className="task-subs"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {t.subs.map((s) => (
+              <li key={s.id} className={`task-sub ${s.done ? 'd' : ''}`}>
+                <label className="task-sub-label">
+                  <input
+                    type="checkbox"
+                    checked={s.done}
+                    onChange={(e) =>
+                      onUpdateTask({
+                        ...t,
+                        subs: t.subs.map((x) =>
+                          x.id === s.id ? { ...x, done: e.target.checked } : x
+                        ),
+                      })
+                    }
+                  />
+                  <span className="task-sub-text">{s.text}</span>
+                  {Number(s.timeSpent) > 0 && (
+                    <span className="task-sub-time">{s.timeSpent}h</span>
+                  )}
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="bar">
           <i style={{ width: `${t.prog}%` }} />
         </div>

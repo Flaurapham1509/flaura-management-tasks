@@ -178,6 +178,14 @@ export default function FlauraDashboardPage() {
             onAddTask={(task) =>
               updateState((prev) => ({ ...prev, tasks: [...prev.tasks, task] }))
             }
+            onUpdateTask={(updated) =>
+              updateState((prev) => ({
+                ...prev,
+                tasks: prev.tasks.map((t) =>
+                  t.id === updated.id ? updated : t
+                ),
+              }))
+            }
             onMoveTask={(taskId, q) =>
               updateState((prev) => ({
                 ...prev,
