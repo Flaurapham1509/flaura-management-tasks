@@ -8,35 +8,34 @@ import {
   normalizeState,
   SKIN_STORAGE_KEY,
   SKINS,
-  STORAGE_KEY,
 } from '@/lib/state';
 import { getSupabaseClient, isCloudConfigured } from '@/lib/supabase';
 
 export function useFlauraStore() {
   const [state, setState] = useState<FlauraState>(() => createDefaultState());
   const [hydrated, setHydrated] = useState(false);
+  const [authReady, setAuthReady] = useState(!isCloudConfigured);
   const [skin, setSkinState] = useState<Skin>('aesthetic');
   const [cloudUser, setCloudUser] = useState<User | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
-  const cloudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cloudUserRef = useRef<User | null>(null);
+  const stateRef = useRef<FlauraState>(state);
+  const isWritingRef = useRef(false);
+  const pendingWriteRef = useRef<FlauraState | null>(null);
+  const lastSavedJsonRef = useRef<string | null>(null);
 
   useEffect(() => {
     cloudUserRef.current = cloudUser;
   }, [cloudUser]);
 
-  // Load initial state & skin from localStorage on client mount
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        setState(normalizeState(JSON.parse(raw)));
-      }
-    } catch {
-      // Ignore invalid localStorage
-    }
+    stateRef.current = state;
+  }, [state]);
 
+  // Load UI skin preference only (never store user data in localStorage)
+  useEffect(() => {
     try {
       const savedSkin = localStorage.getItem(SKIN_STORAGE_KEY) as Skin | null;
       if (savedSkin && savedSkin in SKINS) {
@@ -62,85 +61,208 @@ export function useFlauraStore() {
     }
   }, []);
 
-  const persistState = useCallback((next: FlauraState) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage quota errors
-    }
+  const loadFromCloud = useCallback(async (userId: string) => {
     const supabase = getSupabaseClient();
-    const user = cloudUserRef.current;
-    if (supabase && user) {
-      if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
-      cloudTimerRef.current = setTimeout(async () => {
+    if (!supabase) return;
+
+    setSyncing(true);
+    setSyncError(null);
+
+    const { data, error } = await supabase
+      .from('user_data')
+      .select('data')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Could not load cloud data:', error.message);
+      setSyncError(error.message);
+    } else if (data?.data) {
+      const normalized = normalizeState(data.data);
+      lastSavedJsonRef.current = JSON.stringify(normalized);
+      stateRef.current = normalized;
+      setState(normalized);
+    } else {
+      // No row yet for this user: initialize with default state in DB
+      const initial = createDefaultState();
+      lastSavedJsonRef.current = JSON.stringify(initial);
+      stateRef.current = initial;
+      setState(initial);
+      const { error: upsertError } = await supabase
+        .from('user_data')
+        .upsert(
+          {
+            user_id: userId,
+            data: initial,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' }
+        );
+      if (upsertError) {
+        console.error('Could not initialize cloud data:', upsertError.message);
+        setSyncError(upsertError.message);
+      }
+    }
+
+    setSyncing(false);
+  }, []);
+
+  const flushWriteQueue = useCallback(async (userId: string) => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+
+    if (isWritingRef.current) return;
+    isWritingRef.current = true;
+    setSyncing(true);
+    setSyncError(null);
+
+    try {
+      while (pendingWriteRef.current) {
+        const nextToSave = pendingWriteRef.current;
+        pendingWriteRef.current = null;
+        lastSavedJsonRef.current = JSON.stringify(nextToSave);
+
         const { error } = await supabase
           .from('user_data')
-          .upsert({ user_id: user.id, data: next }, { onConflict: 'user_id' });
+          .upsert(
+            {
+              user_id: userId,
+              data: nextToSave,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'user_id' }
+          );
+
         if (error) {
           console.error('Cloud save failed:', error.message);
+          setSyncError(error.message);
         }
-      }, 500);
+      }
+    } finally {
+      isWritingRef.current = false;
+      setSyncing(false);
     }
   }, []);
 
   const updateState = useCallback(
     (updater: FlauraState | ((prev: FlauraState) => FlauraState)) => {
-      setState((prev) => {
-        const next =
-          typeof updater === 'function' ? updater(prev) : updater;
-        persistState(next);
-        return next;
-      });
+      const prev = stateRef.current;
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      stateRef.current = next;
+      setState(next);
+
+      const user = cloudUserRef.current;
+      if (user) {
+        pendingWriteRef.current = next;
+        void flushWriteQueue(user.id);
+      }
     },
-    [persistState]
+    [flushWriteQueue]
   );
 
-  // Initialize Supabase auth listener
+  // Initialize Supabase auth listener and load initial cloud state
   useEffect(() => {
     const supabase = getSupabaseClient();
-    if (!supabase) return;
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
 
     let mounted = true;
+    let loadedUserId: string | null = null;
+
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (mounted) {
-        setCloudUser(session?.user ?? null);
+      if (!mounted) return;
+      const user = session?.user ?? null;
+      setCloudUser(user);
+      cloudUserRef.current = user;
+      setAuthReady(true);
+      if (user && loadedUserId !== user.id) {
+        loadedUserId = user.id;
+        void loadFromCloud(user.id);
       }
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      const user = session?.user ?? null;
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
+      const user = session?.user ?? null;
       setCloudUser(user);
+      cloudUserRef.current = user;
+      setAuthReady(true);
 
-      if (user && event === 'SIGNED_IN') {
-        const { data, error } = await supabase
-          .from('user_data')
-          .select('data')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-        if (error) {
-          console.error('Could not load cloud data:', error.message);
-        } else if (data?.data) {
-          const normalized = normalizeState(data.data);
-          setState(normalized);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-          } catch {
-            // Ignore
-          }
+      if (user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+        if (loadedUserId !== user.id || event === 'SIGNED_IN') {
+          loadedUserId = user.id;
+          void loadFromCloud(user.id);
         }
+      } else if (!user && event === 'SIGNED_OUT') {
+        loadedUserId = null;
+        pendingWriteRef.current = null;
+        lastSavedJsonRef.current = null;
+        const fresh = createDefaultState();
+        stateRef.current = fresh;
+        setState(fresh);
+        setSyncError(null);
       }
     });
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
-      if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
     };
-  }, []);
+  }, [loadFromCloud]);
+
+  // Subscribe to realtime changes and refresh on tab focus/visibility for cross-device sync
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    const userId = cloudUser?.id;
+    if (!supabase || !userId) return;
+
+    const channel = supabase
+      .channel(`user_data:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'user_data',
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          if (isWritingRef.current || pendingWriteRef.current) return;
+          const newRow = payload.new as { data?: unknown } | undefined;
+          if (!newRow?.data) return;
+          const normalized = normalizeState(newRow.data);
+          const json = JSON.stringify(normalized);
+          if (json === lastSavedJsonRef.current) return;
+          lastSavedJsonRef.current = json;
+          stateRef.current = normalized;
+          setState(normalized);
+        }
+      )
+      .subscribe();
+
+    const handleVisibilityOrFocus = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        !isWritingRef.current &&
+        !pendingWriteRef.current
+      ) {
+        void loadFromCloud(userId);
+      }
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      void supabase.removeChannel(channel);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [cloudUser?.id, loadFromCloud]);
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<{ error?: string }> => {
@@ -175,29 +297,19 @@ export function useFlauraStore() {
     await supabase.auth.signOut();
   }, []);
 
-  const syncLocalToCloud = useCallback(async (): Promise<{ error?: string }> => {
-    const supabase = getSupabaseClient();
-    if (!supabase || !cloudUser) return { error: 'Sign in first.' };
-    setSyncing(true);
-    const { error } = await supabase
-      .from('user_data')
-      .upsert({ user_id: cloudUser.id, data: state }, { onConflict: 'user_id' });
-    setSyncing(false);
-    return error ? { error: error.message } : {};
-  }, [cloudUser, state]);
-
   return {
     state,
     hydrated,
+    authReady,
     updateState,
     skin,
     setSkin,
     cloudConfigured: isCloudConfigured,
     cloudUser,
     syncing,
+    syncError,
     signIn,
     signUp,
     signOut,
-    syncLocalToCloud,
   };
 }

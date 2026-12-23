@@ -21,8 +21,8 @@ interface HeaderProps {
   cloudConfigured: boolean;
   cloudUser: User | null;
   syncing: boolean;
+  syncError: string | null;
   onCloudAuthClick: () => void;
-  onCloudSyncClick: () => void;
   onBackupClick: () => void;
 }
 
@@ -34,8 +34,8 @@ export function Header({
   cloudConfigured,
   cloudUser,
   syncing,
+  syncError,
   onCloudAuthClick,
-  onCloudSyncClick,
   onBackupClick,
 }: HeaderProps) {
   return (
@@ -100,14 +100,16 @@ export function Header({
             : 'Sign in / create account'}
       </button>
       {cloudUser && (
-        <button
-          type="button"
-          className="btn sm"
-          disabled={syncing}
-          onClick={onCloudSyncClick}
+        <span
+          className="meta"
+          title={syncError ?? 'All changes are saved directly to the database'}
+          style={{
+            color: syncError ? 'var(--c1)' : undefined,
+            whiteSpace: 'nowrap',
+          }}
         >
-          {syncing ? 'Syncing…' : 'Sync local → cloud'}
-        </button>
+          {syncing ? 'Syncing…' : syncError ? 'Sync error' : 'Synced'}
+        </span>
       )}
       <button type="button" className="btn ghost sm" onClick={onBackupClick}>
         Backup / Restore

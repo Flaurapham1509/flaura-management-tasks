@@ -28,16 +28,17 @@ type DialogState =
 export default function FlauraDashboardPage() {
   const {
     state,
+    authReady,
     updateState,
     skin,
     setSkin,
     cloudConfigured,
     cloudUser,
     syncing,
+    syncError,
     signIn,
     signUp,
     signOut,
-    syncLocalToCloud,
   } = useFlauraStore();
 
   const [tab, setTab] = useState<Tab>('overview');
@@ -125,24 +126,6 @@ export default function FlauraDashboardPage() {
     }
   };
 
-  const handleCloudSyncClick = () => {
-    setDialog({
-      message:
-        'Upload this browser’s local Flaura data and replace the remote account data?',
-      initialValue: null,
-      onConfirm: async () => {
-        const res = await syncLocalToCloud();
-        setDialog({
-          message: res.error
-            ? `Sync failed: ${res.error}`
-            : 'Local data synced to your account.',
-          initialValue: null,
-          onConfirm: () => {},
-        });
-      },
-    });
-  };
-
   return (
     <>
       <Header
@@ -153,12 +136,34 @@ export default function FlauraDashboardPage() {
         cloudConfigured={cloudConfigured}
         cloudUser={cloudUser}
         syncing={syncing}
+        syncError={syncError}
         onCloudAuthClick={handleCloudAuthClick}
-        onCloudSyncClick={handleCloudSyncClick}
         onBackupClick={() => setBackupOpen(true)}
       />
 
       <main>
+        {cloudConfigured && authReady && !cloudUser && (
+          <div
+            className="card row"
+            style={{
+              justifyContent: 'space-between',
+              marginBottom: 14,
+              padding: '10px 14px',
+            }}
+          >
+            <span className="meta">
+              Sign in to load and save your tasks, projects, and habits directly
+              in the cloud database.
+            </span>
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => setAuthOpen(true)}
+            >
+              Sign in
+            </button>
+          </div>
+        )}
         {tab === 'overview' && (
           <OverviewTab state={state} skin={skin} onNavigate={setTab} />
         )}
