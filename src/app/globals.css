@@ -1054,6 +1054,34 @@ label.f input {
   color: var(--ink);
 }
 
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pw-wrap input {
+  padding-right: 36px;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: none;
+  border: 0;
+  color: var(--mut);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.pw-toggle:hover {
+  color: var(--ink);
+}
+
 .gr {
   display: flex;
   align-items: center;
