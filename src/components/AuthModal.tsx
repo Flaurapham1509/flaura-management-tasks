@@ -8,10 +8,9 @@ interface AuthModalProps {
     email: string,
     password: string
   ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
-  onClose: () => void;
 }
 
-export function AuthModal({ onSignIn, onSignUp, onClose }: AuthModalProps) {
+export function AuthModal({ onSignIn, onSignUp }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,11 +31,7 @@ export function AuthModal({ onSignIn, onSignUp, onClose }: AuthModalProps) {
     if (mode === 'signin') {
       const res = await onSignIn(email.trim(), password);
       setBusy(false);
-      if (res.error) {
-        setError(res.error);
-      } else {
-        onClose();
-      }
+      if (res.error) setError(res.error);
     } else {
       const res = await onSignUp(email.trim(), password);
       setBusy(false);
@@ -44,26 +39,15 @@ export function AuthModal({ onSignIn, onSignUp, onClose }: AuthModalProps) {
         setError(res.error);
       } else if (res.needsConfirmation) {
         setInfo('Check your email to confirm your account, then sign in.');
-      } else {
-        onClose();
       }
     }
   };
 
   return (
-    <div
-      className="modal"
-      style={{ zIndex: 30, alignItems: 'center' }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <div className="modal" style={{ zIndex: 30, alignItems: 'center' }}>
       <form className="sheet" style={{ maxWidth: 380 }} onSubmit={handleSubmit}>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <b>{mode === 'signin' ? 'Sign in to Flaura' : 'Create Flaura account'}</b>
-          <button type="button" className="x" onClick={onClose}>
-            ✕
-          </button>
         </div>
         <label className="f">
           Email

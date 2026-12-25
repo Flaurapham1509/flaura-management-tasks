@@ -9,12 +9,13 @@ import {
   SKIN_STORAGE_KEY,
   SKINS,
 } from '@/lib/state';
-import { getSupabaseClient, isCloudConfigured } from '@/lib/supabase';
+import { getSupabaseClient } from '@/lib/supabase';
 
 export function useFlauraStore() {
   const [state, setState] = useState<FlauraState>(() => createDefaultState());
-  const [hydrated, setHydrated] = useState(false);
-  const [authReady, setAuthReady] = useState(!isCloudConfigured);
+  const [authReady, setAuthReady] = useState(false);
+  // Whose cloud data is in `state`; editing before it arrives would overwrite it.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [skin, setSkinState] = useState<Skin>('aesthetic');
   const [cloudUser, setCloudUser] = useState<User | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -47,8 +48,6 @@ export function useFlauraStore() {
     } catch {
       document.documentElement.dataset.skin = 'aesthetic';
     }
-
-    setHydrated(true);
   }, []);
 
   const setSkin = useCallback((nextSkin: Skin) => {
@@ -74,6 +73,9 @@ export function useFlauraStore() {
       .eq('user_id', userId)
       .maybeSingle();
 
+    // Signed out or switched account while the request was in flight.
+    if (cloudUserRef.current?.id !== userId) return;
+
     if (error) {
       console.error('Could not load cloud data:', error.message);
       setSyncError(error.message);
@@ -82,12 +84,14 @@ export function useFlauraStore() {
       lastSavedJsonRef.current = JSON.stringify(normalized);
       stateRef.current = normalized;
       setState(normalized);
+      setLoadedFor(userId);
     } else {
       // No row yet for this user: initialize with default state in DB
       const initial = createDefaultState();
       lastSavedJsonRef.current = JSON.stringify(initial);
       stateRef.current = initial;
       setState(initial);
+      setLoadedFor(userId);
       const { error: upsertError } = await supabase
         .from('user_data')
         .upsert(
@@ -168,37 +172,24 @@ export function useFlauraStore() {
       return;
     }
 
-    let mounted = true;
     let loadedUserId: string | null = null;
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!mounted) return;
-      const user = session?.user ?? null;
-      setCloudUser(user);
-      cloudUserRef.current = user;
-      setAuthReady(true);
-      if (user && loadedUserId !== user.id) {
-        loadedUserId = user.id;
-        void loadFromCloud(user.id);
-      }
-    });
-
+    // Fires INITIAL_SESSION on subscribe, so no separate getSession() is needed.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!mounted) return;
       const user = session?.user ?? null;
       setCloudUser(user);
       cloudUserRef.current = user;
       setAuthReady(true);
 
-      if (user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
-        if (loadedUserId !== user.id || event === 'SIGNED_IN') {
-          loadedUserId = user.id;
-          void loadFromCloud(user.id);
-        }
+      // Any event can be the first with a user (e.g. TOKEN_REFRESHED after being offline).
+      if (user && loadedUserId !== user.id) {
+        loadedUserId = user.id;
+        void loadFromCloud(user.id);
       } else if (!user && event === 'SIGNED_OUT') {
         loadedUserId = null;
+        setLoadedFor(null);
         pendingWriteRef.current = null;
         lastSavedJsonRef.current = null;
         const fresh = createDefaultState();
@@ -208,10 +199,7 @@ export function useFlauraStore() {
       }
     });
 
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, [loadFromCloud]);
 
   // Subscribe to realtime changes and refresh on tab focus/visibility for cross-device sync
@@ -294,17 +282,18 @@ export function useFlauraStore() {
   const signOut = useCallback(async () => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
-    await supabase.auth.signOut();
+    // 'local' so signing out here keeps other devices signed in.
+    await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   return {
     state,
-    hydrated,
     authReady,
+    dataReady: cloudUser !== null && loadedFor === cloudUser.id,
+    reload: () => cloudUser && loadFromCloud(cloudUser.id),
     updateState,
     skin,
     setSkin,
-    cloudConfigured: isCloudConfigured,
     cloudUser,
     syncing,
     syncError,

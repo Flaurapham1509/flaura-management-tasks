@@ -55,7 +55,6 @@ export const REPEAT_TAGS = ['Daily', 'Weekly', 'Monthly'] as const;
 
 export const DEFAULT_CATS = ['General', 'Sport', 'Reading', 'Journaling'];
 
-export const STORAGE_KEY = 'focusboard';
 export const SKIN_STORAGE_KEY = 'flaura-skin';
 
 export function uid(): string {
@@ -89,7 +88,7 @@ export function syncCatsList(
 }
 
 /**
- * Normalizes raw state loaded from localStorage, Supabase cloud, or Backup JSON
+ * Normalizes raw state loaded from Supabase cloud or Backup JSON
  * so missing optional fields never cause runtime crashes.
  */
 export function normalizeState(raw: unknown): FlauraState {

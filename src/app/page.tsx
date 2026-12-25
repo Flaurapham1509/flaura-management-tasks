@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Project, Tab } from '@/types/flaura';
 import { PROJECT_COLORS, uid } from '@/lib/state';
+import { isCloudConfigured } from '@/lib/supabase';
 import { useFlauraStore } from '@/hooks/useFlauraStore';
 import { Header } from '@/components/Header';
 import { OverviewTab } from '@/components/OverviewTab';
@@ -29,10 +30,11 @@ export default function FlauraDashboardPage() {
   const {
     state,
     authReady,
+    dataReady,
+    reload,
     updateState,
     skin,
     setSkin,
-    cloudConfigured,
     cloudUser,
     syncing,
     syncError,
@@ -46,7 +48,6 @@ export default function FlauraDashboardPage() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [backupOpen, setBackupOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
 
   const openTask = state.tasks.find((t) => t.id === openTaskId) ?? null;
@@ -109,22 +110,44 @@ export default function FlauraDashboardPage() {
     });
   };
 
-  const handleCloudAuthClick = async () => {
-    if (!cloudConfigured) {
-      setDialog({
-        message:
-          'Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local to enable cloud sync.',
-        initialValue: null,
-        onConfirm: () => {},
-      });
-      return;
-    }
-    if (cloudUser) {
-      await signOut();
-    } else {
-      setAuthOpen(true);
-    }
+  const handleSignOut = async () => {
+    setSelectedProject('all');
+    setTab('overview');
+    await signOut();
   };
+
+  if (!isCloudConfigured) {
+    return (
+      <main className="meta">
+        Sign-in is not configured. Set NEXT_PUBLIC_SUPABASE_URL and
+        NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.
+      </main>
+    );
+  }
+
+  if (!authReady) return <main className="meta">Loading…</main>;
+
+  if (!cloudUser) return <AuthModal onSignIn={signIn} onSignUp={signUp} />;
+
+  if (!dataReady) {
+    return (
+      <main className="meta">
+        {syncing || !syncError ? (
+          'Loading your data…'
+        ) : (
+          <>
+            <p role="alert">Could not load your data: {syncError}</p>
+            <button type="button" className="btn sm" onClick={reload}>
+              Retry
+            </button>{' '}
+            <button type="button" className="btn ghost sm" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </>
+        )}
+      </main>
+    );
+  }
 
   return (
     <>
@@ -133,37 +156,14 @@ export default function FlauraDashboardPage() {
         onTabChange={setTab}
         skin={skin}
         onSkinChange={setSkin}
-        cloudConfigured={cloudConfigured}
         cloudUser={cloudUser}
         syncing={syncing}
         syncError={syncError}
-        onCloudAuthClick={handleCloudAuthClick}
+        onSignOut={handleSignOut}
         onBackupClick={() => setBackupOpen(true)}
       />
 
       <main>
-        {cloudConfigured && authReady && !cloudUser && (
-          <div
-            className="card row"
-            style={{
-              justifyContent: 'space-between',
-              marginBottom: 14,
-              padding: '10px 14px',
-            }}
-          >
-            <span className="meta">
-              Sign in to load and save your tasks, projects, and habits directly
-              in the cloud database.
-            </span>
-            <button
-              type="button"
-              className="btn sm"
-              onClick={() => setAuthOpen(true)}
-            >
-              Sign in
-            </button>
-          </div>
-        )}
         {tab === 'overview' && (
           <OverviewTab state={state} skin={skin} onNavigate={setTab} />
         )}
@@ -285,14 +285,6 @@ export default function FlauraDashboardPage() {
           state={state}
           onRestore={(next) => updateState(next)}
           onClose={() => setBackupOpen(false)}
-        />
-      )}
-
-      {authOpen && (
-        <AuthModal
-          onSignIn={signIn}
-          onSignUp={signUp}
-          onClose={() => setAuthOpen(false)}
         />
       )}
 

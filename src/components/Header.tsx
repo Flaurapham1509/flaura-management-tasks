@@ -18,11 +18,10 @@ interface HeaderProps {
   onTabChange: (t: Tab) => void;
   skin: Skin;
   onSkinChange: (s: Skin) => void;
-  cloudConfigured: boolean;
-  cloudUser: User | null;
+  cloudUser: User;
   syncing: boolean;
   syncError: string | null;
-  onCloudAuthClick: () => void;
+  onSignOut: () => void;
   onBackupClick: () => void;
 }
 
@@ -31,11 +30,10 @@ export function Header({
   onTabChange,
   skin,
   onSkinChange,
-  cloudConfigured,
   cloudUser,
   syncing,
   syncError,
-  onCloudAuthClick,
+  onSignOut,
   onBackupClick,
 }: HeaderProps) {
   return (
@@ -83,34 +81,19 @@ export function Header({
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        className="btn ghost sm"
-        title={
-          cloudConfigured
-            ? undefined
-            : 'Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local'
-        }
-        onClick={onCloudAuthClick}
-      >
-        {!cloudConfigured
-          ? 'Cloud sync: configure'
-          : cloudUser
-            ? `Sign out · ${cloudUser.email}`
-            : 'Sign in / create account'}
+      <button type="button" className="btn ghost sm" onClick={onSignOut}>
+        Sign out · {cloudUser.email}
       </button>
-      {cloudUser && (
-        <span
-          className="meta"
-          title={syncError ?? 'All changes are saved directly to the database'}
-          style={{
-            color: syncError ? 'var(--c1)' : undefined,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {syncing ? 'Syncing…' : syncError ? 'Sync error' : 'Synced'}
-        </span>
-      )}
+      <span
+        className="meta"
+        title={syncError ?? 'All changes are saved directly to the database'}
+        style={{
+          color: syncError ? 'var(--c1)' : undefined,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {syncing ? 'Syncing…' : syncError ? 'Sync error' : 'Synced'}
+      </span>
       <button type="button" className="btn ghost sm" onClick={onBackupClick}>
         Backup / Restore
       </button>
